@@ -51,7 +51,8 @@ cell-by-cell inside VS Code / Jupyter):
 | 12   | Top-line summary report                                         | `Table_00_topline_summary.csv`, `outputs/data_processed.csv`                  |
 
 A two-slide editable PowerPoint flowchart is also provided at
-`docs/analysis_pipeline_flowchart.pptx`.
+`docs/analysis_pipeline_flowchart.pptx`, and an overview infographic at
+`docs/analysis_workflow.pptx`.
 
 ---
 
@@ -60,19 +61,27 @@ A two-slide editable PowerPoint flowchart is also provided at
 ```
 .
 ├── analysis_pipeline.py                    # Main script (run top-to-bottom)
-├── data.csv                                # Input data (not committed — see below)
+├── data.csv                                # Input data (not committed — see note below)
 ├── docs/
-│   └── analysis_pipeline_flowchart.pptx    # Editable flowchart of the pipeline
+│   ├── analysis_pipeline_flowchart.pptx    # Editable flowchart of the pipeline
+│   └── analysis_workflow.pptx              # Overview infographic (editable)
 ├── results_v1/                             # Auto-generated on first run
 │   ├── figures/                            # PNG figures at 300 dpi
 │   ├── tables/                             # CSV tables (one per analysis step)
 │   └── outputs/                            # Processed dataset + artefacts
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+└── .gitignore
 ```
 
 The `results_v1/` directory is created automatically the first time the
 script runs.
+
+**Note on `data.csv`:** the raw data file is not tracked in version control
+(it is listed in `.gitignore`) because the trial data is not publicly
+releasable. To reproduce the analysis you must place your own `data.csv`
+with the schema described under **Input data format** below in the
+repository root.
 
 ---
 
@@ -88,7 +97,7 @@ script runs.
 ```bash
 # Clone the repo
 git clone https://github.com/SandipGarai/Goat-trials-DrG.git
-cd <Goat-trials-DrG>
+cd Goat-trials-DrG
 
 # Create a fresh virtual environment (recommended)
 python -m venv .venv
@@ -117,23 +126,23 @@ plotly>=5.18
 ## Input data format
 
 The pipeline expects a single file named `data.csv` in the repository root.
-Each row is one animal; required columns include:
+Each row is one animal; required columns are grouped as follows
+(99 variables in total):
 
-| Column                                                                                                   | Type  | Notes                            |
-| -------------------------------------------------------------------------------------------------------- | ----- | -------------------------------- |
-| `Treat`                                                                                                  | int   | `1` = T1, `2` = T2               |
-| `Gender`                                                                                                 | int   | `1` = Male, `2` = Female         |
-| `DMD%`, `OMD%`, `CPD%`, `EED%`, `TCHOD%`, `NDFD%`, `ADFD%`                                               | float | Digestibility (%)                |
-| `Conc_int`, `Roughage_int`, `DMI`, `OMI`, `CPI`, `EEI`, `TCHOI`, `NDFI`, `ADFI`                          | float | Intake                           |
-| `DMI_%BW`, …, `ADFI_%BW`                                                                                 | float | Intake as % body weight          |
-| `DMI_BW^0.75kg`, …, `ADFI_BW^0.75kg`                                                                     | float | Intake per metabolic body weight |
-| `DCPi`, `DEEi`, `DTCHOi`, `TDNi`, `MEj(ARC)`, `ME(Mcal/kgDM)`, `MEI(tdn)`, `MEI(arc)`, …                 | float | Derived energy/nutrient metrics  |
-| `Urea`, `Creat`, `SGOT`, `SGPT`, `ALP`, `Total_protein`, `Albumin`, `Globulin`, `Cholesterol`, `Glucose` | float | Serum biochemistry               |
-| `WBC`, `WOC`, `LYM%`, `MON%`, `NEU%`, `EOS%`, `BASO%`, `RBC`, `HGB`, `HCT`, `MCV`, `MCH`, `MCHC`         | float | Haematology                      |
-| `BW_Week_1` … `BW_Week_10`                                                                               | float | Weekly body weight (kg)          |
-| `DMI_Week_1` … `DMI_Week_10`                                                                             | float | Weekly DMI                       |
-| `Feeding_cost_week_1` … `Feeding_cost_week_10`                                                           | float | Weekly feeding cost              |
-| `BW gain`                                                                                                | float | Summary gain                     |
+| Group                            | Columns                                                                                                                                                              | Type  | Notes                            |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------------------- |
+| Design                           | `Treat`                                                                                                                                                              | int   | `1` = T1, `2` = T2               |
+| Design                           | `Gender`                                                                                                                                                             | int   | `1` = Male, `2` = Female         |
+| Intake & digestibility (16 vars) | `DMD%`, `OMD%`, `CPD%`, `EED%`, `TCHOD%`, `NDFD%`, `ADFD%`, `Conc_int`, `Roughage_int`, `DMI`, `OMI`, `CPI`, `EEI`, `TCHOI`, `NDFI`, `ADFI`                           | float | Digestibility (%) and intake     |
+| Intake per %BW (7 vars)          | `DMI_%BW`, `OMI_%BW`, `CPI_%BW`, `EEI_%BW`, `TCHOI_%BW`, `NDFI_%BW`, `ADFI_%BW`                                                                                      | float | Intake as % body weight          |
+| Intake per MBW (7 vars)          | `DMI_BW^0.75kg`, `OMI_BW^0.75kg`, `CPI_BW^0.75kg`, `EEI_BW^0.75kg`, `TCHOI_BW^0.75kg`, `NDFI_BW^0.75kg`, `ADFI_BW^0.75kg`                                            | float | Intake per metabolic body weight |
+| Derived nutrients (15 vars)      | `DCPi`, `DEEi`, `DTCHOi`, `TDNi`, `MEj(ARC)`, `ME(Mcal/kgDM)`, `MEI(tdn)`, `MEI(arc)`, `DCPi_BW^0.75kg`, `DEEi_BW^0.75kg`, `DTCHOi_BW^0.75kg`, `TDNi_BW^0.75kg`, `DOMi`, `DOMi_BW^0.75kg`, `MEi_^BW0.75` | float | Derived energy/nutrient metrics  |
+| Serum biochemistry (10 vars)     | `Urea`, `Creat`, `SGOT`, `SGPT`, `ALP`, `Total_protein`, `Albumin`, `Globulin`, `Cholesterol`, `Glucose`                                                             | float | Biochemistry panel               |
+| Haematology (13 vars)            | `WBC`, `WOC`, `LYM%`, `MON%`, `NEU%`, `EOS%`, `BASO%`, `RBC`, `HGB`, `HCT`, `MCV`, `MCH`, `MCHC`                                                                     | float | Haematology panel                |
+| Weekly body weight (10 vars)     | `BW_Week_1` … `BW_Week_10`                                                                                                                                           | float | Weekly body weight (kg)          |
+| Weekly DMI (10 vars)             | `DMI_Week_1` … `DMI_Week_10`                                                                                                                                         | float | Weekly DMI                       |
+| Weekly cost (10 vars)            | `Feeding_cost_week_1` … `Feeding_cost_week_10`                                                                                                                       | float | Weekly feeding cost              |
+| Summary                          | `BW gain`                                                                                                                                                            | float | Overall BW gain (note the space in the column name — it is intentional) |
 
 The full, authoritative list is declared in the `VAR_GROUPS` dictionary at
 the top of the script and is checked against the CSV header on every run —
@@ -141,9 +150,9 @@ the script will raise an `AssertionError` naming any missing column.
 
 ### Missing values
 
-A single imputation is hard-coded: if `Glucose` has one missing value, it is
-filled with the treatment-group median. Any other missing values should be
-addressed before running the pipeline.
+A single imputation is hard-coded: if `Glucose` has missing values, they
+are filled with the treatment-group median. Any other missing values
+should be addressed before running the pipeline.
 
 ---
 
@@ -168,7 +177,7 @@ the `# %%` markers delimit executable cells.
 - PERMANOVA uses **9 999 permutations**; the CCA permutation test uses **999**.
 - BH-FDR correction is applied across the Mann–Whitney p-values of the full
   variable set.
-- The color palette is the Okabe–Ito color-blind-safe set; all figures are
+- The colour palette is the Okabe–Ito colour-blind-safe set; all figures are
   saved at **300 dpi** with `pdf.fonttype = 42` (editable text in vector
   output).
 
@@ -220,7 +229,7 @@ the `# %%` markers delimit executable cells.
 | `Table_08_weekly_slopes.csv`         | Per-animal linear slopes             |
 | `Table_09_slope_comparison.csv`      | Between-treatment slope tests        |
 | `Table_10_feed_efficiency.csv`       | FCR and cost per kg gain             |
-| `Table_S1_assumption_checks.csv`     | Shapiro-Wilk and Levene outputs      |
+| `Table_S1_assumption_checks.csv`     | Shapiro–Wilk and Levene outputs      |
 
 ### Processed dataset
 
@@ -235,12 +244,12 @@ the `# %%` markers delimit executable cells.
 ## Interpretation notes
 
 - With only 9 animals per treatment group, the minimum detectable Cohen's
-  _d_ at 80 % power and α = 0.05 is approximately 1.3. Only **large**
-  effects can be detected reliably — absence of a significant result is
-  not evidence of equivalence.
+  _d_ at 80 % power and α = 0.05 is approximately **1.41**. Only **very
+  large** effects can be detected reliably — absence of a significant
+  result is not evidence of equivalence.
 - The gender-stratified analyses (n = 3 vs 3 in the male stratum) are
-  exploratory only; the stratum is underpowered for anything but the
-  largest effects.
+  exploratory only; the male stratum is essentially underpowered for any
+  effect size of plausible biological magnitude.
 - FDR-significant findings should always be interpreted alongside the
   effect-size columns (Cliff's δ and Hodges–Lehmann shift), not p-values
   alone.
@@ -249,8 +258,7 @@ the `# %%` markers delimit executable cells.
 
 ## Citation
 
-If this pipeline contributes to a publication, please cite both the data
-source and the methodology:
+If this pipeline contributes to a publication, please cite:
 
 ```bibtex
 @misc{garai_feeding_pipeline_2026,
@@ -265,26 +273,35 @@ Key methodological references:
 
 - Anderson, M. J. (2001). _A new method for non-parametric multivariate
   analysis of variance._ Austral Ecology, 26, 32–46. (PERMANOVA)
+- Benjamini, Y. & Hochberg, Y. (1995). _Controlling the false discovery
+  rate: a practical and powerful approach to multiple testing._ JRSS-B,
+  57(1), 289–300.
 - Brunner, E. & Munzel, U. (2000). _The nonparametric Behrens–Fisher
   problem: asymptotic theory and a small-sample approximation._
   Biometrical Journal, 42(1), 17–25.
 - Konietschke, F., Schwab, K. & Pauly, M. (2021). _Small-sample inference
   in factorial designs._ Psychological Methods.
-- Benjamini, Y. & Hochberg, Y. (1995). _Controlling the false discovery
-  rate._ JRSS-B, 57(1), 289–300.
 
 ---
 
 ## License
 
-This work is provided for academic and research purposes only.
+This work is provided for **academic and research use only**.
 
-Permission is granted to use, reproduce, and adapt this pipeline for non-commercial research, provided that appropriate credit is given to the author (Garai, Sandip).
+Permission is granted to use, reproduce, and adapt this pipeline for
+non-commercial research, provided that appropriate credit is given to the
+author (Garai, Sandip) in any resulting publication, presentation, or
+derivative work.
 
-Commercial use requires explicit permission from the author.
+Commercial use requires explicit written permission from the author.
+
+> _Note: for a standard open-source equivalent you may wish to replace this
+> section with_ **CC BY-NC 4.0** _(Attribution–NonCommercial) by adding a
+> `LICENSE` file with the full text from_ <https://creativecommons.org/licenses/by-nc/4.0/>_._
 
 ---
 
 ## Contact
 
-Questions, bug reports, and suggestions are welcome via GitHub Issues.
+Questions, bug reports, and suggestions are welcome via GitHub Issues at
+<https://github.com/SandipGarai/Goat-trials-DrG/issues>.
