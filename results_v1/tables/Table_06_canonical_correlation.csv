@@ -1,0 +1,4 @@
+group_A,group_B,CC1,CC2,perm_p_CC1
+intake_digestibility,biochemistry,0.9999970279338515,0.728039237274989,0.877
+intake_digestibility,haematology,0.9999994397030519,0.7284960429109332,0.887
+biochemistry,haematology,0.999995846934986,0.9449462936780688,0.671

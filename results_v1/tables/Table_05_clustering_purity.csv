@@ -1,0 +1,4 @@
+method,purity_vs_Treat
+Hierarchical (Ward) k=2,0.6111111111111112
+Hierarchical (Ward) k=3,0.6111111111111112
+k-means k=2,0.5

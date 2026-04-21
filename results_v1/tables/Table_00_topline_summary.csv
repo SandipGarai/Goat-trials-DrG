@@ -1,0 +1,13 @@
+,value
+n_animals,18
+n_treatments,2
+n_per_treatment,"{1: 9, 2: 9}"
+n_variables_total,106
+n_variables_analyzed,99
+pct_variables_normal_in_both_groups,33.3
+min_detectable_d_overall,1.41
+PERMANOVA_Treatment_F,2.472
+PERMANOVA_Treatment_p,0.0092
+n_significant_after_FDR_overall,11
+clustering_purity_k2_Ward,0.61
+first_canonical_corr_intake_biochem,1.0
